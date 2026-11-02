@@ -22,3 +22,6 @@ docs/Makefile
 
 # PYPI token
 .pypi.token
+
+# VSCode
+.vscode/
