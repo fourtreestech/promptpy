@@ -74,6 +74,9 @@ convention = "google"
 "tests/*" = ["D"]
 "docs/*" = ["D"]
 
+[tool.ty.environment]
+python = "./.venv"
+
 [tool.tox]
 requires = ["tox>=4.24", "tox-uv"]
 env_list = ["3.14", "3.13", "3.12", "lowest"]
