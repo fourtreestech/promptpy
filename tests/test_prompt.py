@@ -635,6 +635,77 @@ class TestDatePrompt:
         assert "Not a valid date" in capsys.readouterr().out
 
 
+class TestTimePrompt:
+    def test_returns_entered_time(self, mock_console, capsys):
+        mock_console.register(["23:59:59"])
+        prompt = Prompt(mock_console)
+
+        # Should return time as entered
+        assert prompt.time("Enter a time", "%H:%M:%S") == datetime.time(23, 59, 59)
+        assert "Enter a time: " in capsys.readouterr().out
+
+    def test_returns_default(self, mock_console, capsys):
+        prompt = Prompt(mock_console)
+
+        # Should return default
+        assert prompt.time(
+            "Enter a time", "%H:%M:%S", default=datetime.time(23, 59, 59)
+        ) == datetime.time(23, 59, 59)
+        assert "[23:59:59]" in capsys.readouterr().out
+
+    def test_rejects_empty_string_if_no_default(self, mock_console, capsys):
+        mock_console.register(["", "23:59:59"])
+        prompt = Prompt(mock_console)
+
+        # Should reprompt for second input
+        assert prompt.time("Enter a time", "%H:%M:%S") == datetime.time(23, 59, 59)
+        assert "Not a valid time" in capsys.readouterr().out
+
+    def test_returns_empty_string(self, mock_console):
+
+        prompt = Prompt(mock_console)
+
+        # Should accept empty string
+        assert prompt.time("Enter a time", "%H:%M:%S", accept_empty=True) == ""
+
+    def test_returns_command(self, mock_console, capsys):
+        mock_console.register("q")
+        prompt = Prompt(mock_console)
+
+        # Should return command
+        assert (
+            prompt.time(
+                "Enter a time, or Q to quit",
+                "%H:%M:%S",
+                commands="q",
+            )
+            == "Q"
+        )
+        assert "Q to quit" in capsys.readouterr().out
+
+    def test_transforms_case(self, mock_console):
+        mock_console.register("Q")
+        prompt = Prompt(mock_console)
+
+        # Should return command
+        assert (
+            prompt.time(
+                "Enter a time, or Q to quit",
+                "%H:%M:%S",
+                commands="q",
+                transform="lower",
+            )
+            == "q"
+        )
+
+    def test_rejects_invalid_time_format(self, mock_console, capsys):
+        mock_console.register(["23-59-59", "23:59:59"])
+        prompt = Prompt(mock_console)
+
+        assert prompt.time("Enter a time", "%H:%M:%S") == datetime.time(23, 59, 59)
+        assert "Not a valid time" in capsys.readouterr().out
+
+
 class TestPasswordPrompt:
     def test_returns_password(self, mock_console):
         mock_console.register(["password1"])

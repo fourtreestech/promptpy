@@ -4,6 +4,8 @@
 
 ### Added
 
+- ``Prompt.time()`` prompts for a time in a given ``strptime`` format and returns a ``datetime.time``, with optional ``default``, ``commands`` and ``accept_empty``
+
 - ``TimeValidator`` checks that input is a valid time in a given ``strptime`` format. It accepts the empty string unless ``accept_empty=False``
 
 ## [0.3.0] - 2026-10-18

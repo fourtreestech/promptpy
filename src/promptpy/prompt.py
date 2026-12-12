@@ -33,6 +33,7 @@ from .validators import (
     FloatValidator,
     IntegerValidator,
     Length,
+    TimeValidator,
     ValidationError,
 )
 
@@ -598,6 +599,56 @@ class Prompt:
             return datetime.datetime.strptime(date, format).date()
         except ValueError:
             return date
+
+    def time(
+        self,
+        text: str,
+        format: str,
+        default: Optional[datetime.time] = None,
+        commands: str = "",
+        transform: CaseTransform = "upper",
+        accept_empty: bool = False,
+    ) -> Union[datetime.time, str]:
+        """Prompt for a time.
+
+        .. code-block::
+
+           prompt = Prompt()
+           time = prompt.time('Enter a time (hh:mm:ss)', '%H:%M:%S', default=datetime.time(10, 0, 0))
+           # Prompt is displayed as:
+           # Enter a time (hh:mm:ss) [10:00:00]:
+
+        The expected format is not displayed automatically, so describe it in
+        ``text``. The default is shown formatted with ``format``.
+
+        Normally an empty input re-prompts. If ``accept_empty`` is true an empty
+        input is accepted and returned as the empty string ``''`` rather than a
+        time, as are any commands, so check the type of the result.
+
+        Args:
+            text: Prompt text
+            format: Time format as per :meth:`~datetime.datetime.strptime`
+            default: Default value (default=None)
+            commands: String of single-letter commands to accept (default='')
+            transform: Transformation to apply to command input before returning (default='upper')
+            accept_empty: Accept the empty string as a return value (default=False)
+
+        Returns:
+            The time or command entered at the prompt, the default value if nothing was entered,
+            or ``''`` if nothing was entered and ``accept_empty`` is true
+        """
+        time = self.prompt(
+            f"{text}",
+            [TimeValidator(format, accept_empty=accept_empty)],
+            commands=commands,
+            transform=transform,
+            default="" if default is None else datetime.time.strftime(default, format),
+        )
+
+        try:
+            return datetime.datetime.strptime(time, format).time()
+        except ValueError:
+            return time
 
     def password(
         self,
