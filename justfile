@@ -25,9 +25,16 @@ docs:
 
 # Upgrade dependencies
 upgrade:
+    uv self update
+    uv python upgrade
     uv lock --upgrade
     uv sync
-    uv run tox
+    uv export --no-default-groups --group docs --no-emit-project --no-hashes --no-header --no-annotate -q > docs/requirements.txt
+    uvx --with tox-uv tox
+
+# Run tox
+tox:
+    uvx tox
 
 # Bump patch version
 bump:
