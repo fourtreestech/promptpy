@@ -610,6 +610,75 @@ class DateValidator:
             raise ValidationError("Not a valid date") from None
 
 
+class TimeValidator:
+    """Validates that an input string is a valid time.
+
+    Pass a ``strptime`` format string in the constructor,
+    the validator will check that the input string can
+    be converted to a time using :meth:`datetime.datetime.strptime`.
+
+    To validate a string pass it as a parameter when calling
+    the class instance. If validation fails
+    it will raise a :exc:`ValidationError`.
+
+    .. doctest::
+
+       >>> from promptpy.validators import TimeValidator, ValidationError
+       >>> v = TimeValidator('%H:%M:%S')
+       >>> v('10:03:24')
+       >>> v('xyz')
+       Traceback (most recent call last):
+           ...
+       promptpy.validators.ValidationError: Not a valid time
+
+       >>> v('10:63')
+       Traceback (most recent call last):
+           ...
+       promptpy.validators.ValidationError: Not a valid time
+
+       >>> v('')
+       >>> v = TimeValidator('%H:%M:%S', accept_empty=False)
+       >>> v('')
+       Traceback (most recent call last):
+           ...
+       promptpy.validators.ValidationError: Not a valid time
+
+    Args:
+        format: The format string used to parse the time
+        accept_empty: Whether the validator should accept the empty string (default=True)
+    """
+
+    def __init__(self, format: str, accept_empty: bool = True) -> None:
+        """Initialize the validator."""
+        self.format = format
+        self.accept_empty = accept_empty
+
+    def __call__(self, text: str) -> None:
+        """Validate a string.
+
+        Validates according to the rules set on the class instance
+        and raises a :exc:`ValidationError` if validation fails.
+
+        Args:
+            text: string to validate
+
+        Raises:
+            ValidationError: if validation fails
+        """
+        # Check for empty string
+        if not text:
+            if self.accept_empty:
+                return None
+            else:
+                raise ValidationError("Not a valid time") from None
+
+        # Try parsing the text
+        try:
+            datetime.strptime(text, self.format)
+        except ValueError:
+            raise ValidationError("Not a valid time") from None
+
+
 def _join_and(items: list[str]) -> str:
     """Join items as an English list: 'a', 'a and b' or 'a, b and c'."""
     if len(items) == 1:

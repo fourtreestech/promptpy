@@ -21,7 +21,7 @@ promptpy is a small Python (>=3.12) library for command-line input and validatio
 ## Architecture
 
 - `src/promptpy/prompt.py` — the `Prompt` class. `Prompt.prompt()` is the core loop: it reads input via `console.input`, short-circuits on an empty input with a `default`, accepts single-letter `commands` without validation, otherwise runs each validator in order and re-prompts with a red error message on the first `ValidationError`. The typed helpers (`integer`, `float`, `string_list`, `yes_no`, `options`, `choice`, `date`) compose validators and delegate to `prompt()`, adding prompt-text decoration (e.g. range, `[default]`) and converting the returned string to the target type. `password()` also delegates to `prompt()` (with hidden input, an empty-password check, optional `V` visibility toggle via `commands` and optional confirmation) but has no `default`/`transform`.
-- `src/promptpy/validators.py` — validators are plain callables `(text: str) -> None` that raise `ValidationError`. Built-ins are `CharacterValidator`, `IntegerValidator`, `FloatValidator`, `Unique`, `Length`, `ChoiceValidator`, `DateValidator` and `PasswordRulesValidator`. Custom validators just need to follow this protocol.
+- `src/promptpy/validators.py` — validators are plain callables `(text: str) -> None` that raise `ValidationError`. Built-ins are `CharacterValidator`, `IntegerValidator`, `FloatValidator`, `Unique`, `Length`, `ChoiceValidator`, `DateValidator`, `TimeValidator` and `PasswordRulesValidator`. Custom validators just need to follow this protocol.
 - The `Console` is injectable (`Prompt(console)`), which is how tests supply input.
 
 ## Testing

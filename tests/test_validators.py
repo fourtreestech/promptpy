@@ -10,6 +10,7 @@ from promptpy.validators import (
     IntegerValidator,
     Length,
     PasswordRulesValidator,
+    TimeValidator,
     Unique,
     ValidationError,
 )
@@ -273,6 +274,34 @@ class TestDateValidator:
     def test_empty_string_raises_error(self):
         v = DateValidator("%d/%m/%Y", accept_empty=False)
         with pytest.raises(ValidationError):
+            v("")
+
+
+class TestTimeValidator:
+    @pytest.mark.parametrize("text", ["00:00:00", "23:59:59"])
+    def test_returns_none(self, text):
+        v = TimeValidator("%H:%M:%S")
+        assert v(text) is None
+
+    @pytest.mark.parametrize(
+        "text", ["24:00:00", "12:60:00", "12:30", "12:30:00 ", "noon"]
+    )
+    def test_raises_error(self, text):
+        v = TimeValidator("%H:%M:%S")
+        with pytest.raises(ValidationError, match="Not a valid time"):
+            v(text)
+
+    def test_uses_format(self):
+        v = TimeValidator("%I:%M %p")
+        assert v("9:30 PM") is None
+
+    def test_accepts_empty_string(self):
+        v = TimeValidator("%H:%M")
+        assert v("") is None
+
+    def test_empty_string_raises_error(self):
+        v = TimeValidator("%H:%M", accept_empty=False)
+        with pytest.raises(ValidationError, match="Not a valid time"):
             v("")
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- ``TimeValidator`` checks that input is a valid time in a given ``strptime`` format. It accepts the empty string unless ``accept_empty=False``
+
 ## [0.3.0] - 2026-10-18
 
 ### Added
