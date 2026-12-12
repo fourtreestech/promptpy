@@ -547,6 +547,10 @@ def _check_format(format: str) -> None:
 
     Without this a mistake in the format would reject every input.
     """
+    # Python 3.12 treats a stray % at the end as a literal ('%%' is an escape)
+    if (len(format) - len(format.rstrip("%"))) % 2:
+        raise ValueError(f"invalid format {format!r}: stray % at end of format")
+
     # Timezone-aware, so that %z and %Z produce text which can be parsed
     sample = datetime(2000, 1, 1, tzinfo=timezone.utc)
     try:
