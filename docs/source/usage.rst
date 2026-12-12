@@ -142,7 +142,7 @@ first entry only; the confirmation just has to match it::
         validators=[PasswordRulesValidator(min_length=12, upper=True, digit=True)],
     )
 
-    Enter password: ********
+    Enter password:
     Password must be at least 12 characters and contain an uppercase letter
     and a digit. Enter password:
 
@@ -155,15 +155,24 @@ Defaults
 All of the methods except :meth:`~promptpy.prompt.Prompt.password` take an
 optional ``default``. It is shown in square brackets
 at the end of the prompt, and is returned if the user presses Enter
-without typing anything. Without a default, the typed methods
-(:meth:`~promptpy.prompt.Prompt.integer`, :meth:`~promptpy.prompt.Prompt.date`,
-etc.) keep prompting until they get valid input.
+without typing anything. Without a default,
+:meth:`~promptpy.prompt.Prompt.integer`, :meth:`~promptpy.prompt.Prompt.float`,
+:meth:`~promptpy.prompt.Prompt.yes_no`, :meth:`~promptpy.prompt.Prompt.options`,
+:meth:`~promptpy.prompt.Prompt.choice`, :meth:`~promptpy.prompt.Prompt.date`
+and :meth:`~promptpy.prompt.Prompt.time` keep prompting until they get valid
+input, while :meth:`~promptpy.prompt.Prompt.string_list` returns an empty list
+and :meth:`~promptpy.prompt.Prompt.prompt` runs the empty string through its
+validators. :meth:`~promptpy.prompt.Prompt.date` and
+:meth:`~promptpy.prompt.Prompt.time` also take ``accept_empty=True``, which
+returns ``''`` for an empty input.
 
 :meth:`~promptpy.prompt.Prompt.integer` and :meth:`~promptpy.prompt.Prompt.float`
 raise :exc:`ValueError` if the default is outside ``min`` and ``max``.
 
 :meth:`~promptpy.prompt.Prompt.date` and :meth:`~promptpy.prompt.Prompt.time`
-show the default in the given format, but return the object you passed in.
+show the default in the given format, with ``transform`` applied (so month
+names are shown in upper case unless you change it), but return the date or time
+you passed in.
 They raise :exc:`ValueError` if the format is not a valid
 :meth:`~datetime.datetime.strptime` format.
 
@@ -179,8 +188,10 @@ Commands
 Many programs need to accept a special key in place of the main input,
 such as ``q`` to quit. Pass these as a string of single letters in
 ``commands``. A command is matched without regard to case, is not passed to
-the validators, and is returned as a string transformed by ``transform``
-(upper case by default). The return type of such a call is therefore a union
+the validators, and is returned as a string transformed by ``transform``.
+By default that is upper case, except for
+:meth:`~promptpy.prompt.Prompt.choice` and
+:meth:`~promptpy.prompt.Prompt.prompt`, which return it as typed. The return type of such a call is therefore a union
 such as ``int | str``, so check what you got back::
 
     value = prompt.integer("Pick a number", min=1, max=10, commands="qh")
@@ -226,14 +237,18 @@ shown on a line of its own before the prompt.
 Validators
 ----------
 
-All of the above methods call the :meth:`~promptpy.prompt.Prompt.prompt` method
-under the hood. This takes a list of **validators**, which check the text
-entered at the command line.
+All of the above methods use the same input loop as
+:meth:`~promptpy.prompt.Prompt.prompt`, which checks the text entered at the
+command line with a list of **validators**.
 
 A validator is a callable which takes a string as its sole parameter
 and raises a :exc:`~promptpy.validators.ValidationError` if validation fails,
 or returns ``None``. Validators are run in order, and the user is re-prompted
 after the first one that fails.
+
+The error message is displayed as Rich markup, so pass any text in it which
+may contain square brackets, such as the user's input, through
+:func:`rich.markup.escape`.
 
 ``promptpy`` ships with a range of validators, such as
 :class:`~promptpy.validators.IntegerValidator`,

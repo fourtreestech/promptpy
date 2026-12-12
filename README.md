@@ -93,7 +93,7 @@ Requires Python 3.12 or later.
 ### Commands
 
 Single-letter commands are accepted in place of the main input and returned
-as upper-case strings, so check the type of the result:
+as strings (upper case by default, but as typed from `choice` and `prompt`), so check the type of the result:
 
     from promptpy import Prompt
 

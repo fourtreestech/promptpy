@@ -7,7 +7,9 @@ according to its validation rules. It returns ``None`` if the string is valid.
 Pass a list of validators to :meth:`promptpy.prompt.Prompt.prompt`. They are run in
 order, and the user is re-prompted after the first one that fails. The message of
 the :exc:`ValidationError` is shown to the user in red followed by a full stop,
-so it should be short and should not end with punctuation.
+so it should be short and should not end with punctuation. The message is
+interpreted as Rich markup, so pass any user input it includes through
+:func:`rich.markup.escape`.
 
 Any callable will do, so a plain function can be used as a validator:
 
@@ -23,10 +25,12 @@ Any callable will do, so a plain function can be used as a validator:
    name = Prompt().prompt("Name", validators=[not_blank])
 
 The built-in validators below are classes which are configured when
-constructed and then called with the string to validate. Most accept the
-empty string by default (``accept_empty=True``), leaving the decision on whether
-a value is required to the :class:`~promptpy.prompt.Prompt` method;
-pass ``accept_empty=False`` to reject it.
+constructed and then called with the string to validate. Those with an
+``accept_empty`` parameter accept the empty string by default, leaving the
+decision on whether a value is required to the
+:class:`~promptpy.prompt.Prompt` method; pass ``accept_empty=False`` to reject it.
+:class:`CharacterValidator` and :class:`Unique` always accept the empty string,
+while :class:`Length` rejects it if ``min`` or ``exact`` is set.
 """
 
 import math
@@ -812,6 +816,10 @@ class PasswordRulesValidator:
         digit: True if the password must contain at least one digit (0-9) (default=False)
         symbol: True if the password must contain at least one Unicode punctuation or symbol character (default=False)
         accept_empty: Whether the validator should accept the empty string (default=True)
+
+    Raises:
+        TypeError: if ``min_length`` is not an int (bools are rejected)
+        ValueError: if ``min_length`` is negative
     """
 
     def __init__(

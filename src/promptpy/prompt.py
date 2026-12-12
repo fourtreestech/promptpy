@@ -56,7 +56,7 @@ def _check_default_in_range(
 class Prompt:
     """Prompt for and validate different types of data.
 
-    Call methods of this class to prompt for integers, floats, dates,
+    Call methods of this class to prompt for integers, floats, dates, times,
     yes/no answers, choices, passwords and so on. Each method re-prompts until the
     input is valid.
 
@@ -589,7 +589,8 @@ class Prompt:
            # Enter a date (dd/mm/yyyy) [01/01/2024]:
 
         The expected format is not displayed automatically, so describe it in
-        ``text``. The default is shown formatted with ``format``, but pressing
+        ``text``. The default is shown formatted with ``format`` (with ``transform``
+        applied), but pressing
         Enter returns ``default`` itself, including any parts which ``format``
         does not show.
 
@@ -602,7 +603,7 @@ class Prompt:
             format: Date format as per :meth:`~datetime.datetime.strptime`
             default: Default value (default=None)
             commands: String of single-letter commands to accept (default='')
-            transform: Transformation to apply to command input before returning (default='upper')
+            transform: Transformation to apply to command input and the displayed default (default='upper')
             accept_empty: Accept the empty string as a return value (default=False)
 
         Returns:
@@ -651,7 +652,8 @@ class Prompt:
            # Enter a time (hh:mm:ss) [10:00:00]:
 
         The expected format is not displayed automatically, so describe it in
-        ``text``. The default is shown formatted with ``format``, but pressing
+        ``text``. The default is shown formatted with ``format`` (with ``transform``
+        applied), but pressing
         Enter returns ``default`` itself, including any parts which ``format``
         does not show.
 
@@ -667,7 +669,7 @@ class Prompt:
             format: Time format as per :meth:`~datetime.datetime.strptime`
             default: Default value (default=None)
             commands: String of single-letter commands to accept (default='')
-            transform: Transformation to apply to command input before returning (default='upper')
+            transform: Transformation to apply to command input and the displayed default (default='upper')
             accept_empty: Accept the empty string as a return value (default=False)
 
         Returns:
