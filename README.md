@@ -8,7 +8,7 @@
 
 **promptpy** prompts for and validates a range of different data types
 on the command line. Out of the box it supports limited character sets,
-integers, floats, dates, yes/no, choices, lists, passwords and single-character commands:
+integers, floats, dates, times, yes/no, choices, lists, passwords and single-character commands:
 
     from promptpy import Prompt
 
@@ -65,6 +65,16 @@ Requires Python 3.12 or later.
     date = prompt.date('Enter a date (dd/mm/yyyy)', '%d/%m/%Y', default=datetime.date(2024, 1, 1))
     # Prompt is displayed as:
     # Enter a date (dd/mm/yyyy) [01/01/2024]:
+
+### Time
+
+    import datetime
+    from promptpy import Prompt
+
+    prompt = Prompt()
+    time = prompt.time('Enter a time (hh:mm)', '%H:%M', default=datetime.time(9, 30))
+    # Prompt is displayed as:
+    # Enter a time (hh:mm) [09:30]:
 
 ### Password
 

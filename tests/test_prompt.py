@@ -635,7 +635,36 @@ class TestDatePrompt:
         assert "Not a valid date" in capsys.readouterr().out
 
 
+class TestDefaultNotReparsed:
+    def test_date_default_returned_unchanged(self, mock_console):
+        default = datetime.date(1924, 3, 20)
+        assert Prompt(mock_console).date("Date", "%d/%m/%y", default=default) == default
+
+    def test_datetime_default_returns_date(self, mock_console):
+        default = datetime.datetime(2024, 3, 20, 12, 30)
+        result = Prompt(mock_console).date("Date", "%d/%m/%Y", default=default)
+        assert result == datetime.date(2024, 3, 20)
+        assert type(result) is datetime.date
+
+    @pytest.mark.parametrize(
+        ("format", "default"),
+        [
+            ("%I:%M", datetime.time(22, 0)),
+            ("%H:%M", datetime.time(10, 30, 45)),
+            ("%H:%M%z", datetime.time(10, 0)),
+        ],
+    )
+    def test_time_default_returned_unchanged(self, mock_console, format, default):
+        assert Prompt(mock_console).time("Time", format, default=default) == default
+
+
 class TestTimePrompt:
+    def test_keeps_utc_offset(self, mock_console):
+        mock_console.register(["10:00+0500"])
+        result = Prompt(mock_console).time("Time", "%H:%M%z")
+        assert isinstance(result, datetime.time)
+        assert result.utcoffset() == datetime.timedelta(hours=5)
+
     def test_returns_entered_time(self, mock_console, capsys):
         mock_console.register(["23:59:59"])
         prompt = Prompt(mock_console)

@@ -30,9 +30,10 @@ pass ``accept_empty=False`` to reject it.
 """
 
 import math
+import re
 import unicodedata
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
 from string import digits
 from typing import Optional
 
@@ -541,6 +542,20 @@ class ChoiceValidator:
             raise ValidationError("That is not a valid option")
 
 
+def _check_format(format: str) -> None:
+    """Raise ``ValueError`` if ``strptime`` cannot use a format string.
+
+    Without this a mistake in the format would reject every input.
+    """
+    # Timezone-aware, so that %z and %Z produce text which can be parsed
+    sample = datetime(2000, 1, 1, tzinfo=timezone.utc)
+    try:
+        datetime.strptime(sample.strftime(format), format)
+    except (ValueError, re.error) as e:
+        # re.error is raised for a repeated directive
+        raise ValueError(f"invalid format {format!r}: {e}") from None
+
+
 class DateValidator:
     """Validates that an input string is a valid date.
 
@@ -577,10 +592,14 @@ class DateValidator:
     Args:
         format: The format string used to parse the date
         accept_empty: Whether the validator should accept the empty string (default=True)
+
+    Raises:
+        ValueError: if ``format`` is not a valid ``strptime`` format
     """
 
     def __init__(self, format: str, accept_empty: bool = True) -> None:
         """Initialize the validator."""
+        _check_format(format)
         self.format = format
         self.accept_empty = accept_empty
 
@@ -646,10 +665,14 @@ class TimeValidator:
     Args:
         format: The format string used to parse the time
         accept_empty: Whether the validator should accept the empty string (default=True)
+
+    Raises:
+        ValueError: if ``format`` is not a valid ``strptime`` format
     """
 
     def __init__(self, format: str, accept_empty: bool = True) -> None:
         """Initialize the validator."""
+        _check_format(format)
         self.format = format
         self.accept_empty = accept_empty
 

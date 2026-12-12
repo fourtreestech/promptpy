@@ -6,7 +6,7 @@ redisplaying the prompt with an error message until the input is valid.
 
 The typed helpers :meth:`~Prompt.integer`, :meth:`~Prompt.float`,
 :meth:`~Prompt.string_list`, :meth:`~Prompt.yes_no`, :meth:`~Prompt.options`,
-:meth:`~Prompt.choice` and :meth:`~Prompt.date` build on it, supplying the
+:meth:`~Prompt.choice`, :meth:`~Prompt.date` and :meth:`~Prompt.time` build on it, supplying the
 appropriate validators and converting the result to the right type.
 :meth:`~Prompt.password` prompts for hidden input, with optional confirmation.
 
@@ -179,11 +179,31 @@ class Prompt:
         Returns:
             Validated user input, a command, or the default value
         """
+        default = self.transform_text(default, transform)
+        response = self._read(text, validators, commands, default, password)
+        if response is None:
+            return default
+
+        return self.transform_text(response, transform)
+
+    def _read(
+        self,
+        text: str,
+        validators: Optional[list[Callable[[str], None]]],
+        commands: str,
+        default: str,
+        password: bool = False,
+    ) -> Optional[str]:
+        """Prompt until the input is acceptable.
+
+        Returns the input as typed, or ``None`` if nothing was entered and
+        there is a ``default``. This lets callers return their original
+        default object instead of re-parsing the displayed text.
+        """
         valid = False
         err = ""
         user_input = ""
 
-        default = self.transform_text(default, transform)
         prompt_text = " ".join([text, escape(f"[{default}]")]) if default else text
 
         while not valid:
@@ -202,9 +222,9 @@ class Prompt:
             # Get input
             user_input = self.console.input(f"{msg}: ", password=password)
 
-            # Return default value
+            # Use the default value
             if default and not user_input:
-                return default
+                return None
 
             # Validate input and loop round again if invalid
             valid = True
@@ -227,7 +247,7 @@ class Prompt:
                         valid = False
                         break
 
-        return self.transform_text(user_input, transform)
+        return user_input
 
     def integer(
         self,
@@ -569,7 +589,9 @@ class Prompt:
            # Enter a date (dd/mm/yyyy) [01/01/2024]:
 
         The expected format is not displayed automatically, so describe it in
-        ``text``. The default is shown formatted with ``format``.
+        ``text``. The default is shown formatted with ``format``, but pressing
+        Enter returns ``default`` itself, including any parts which ``format``
+        does not show.
 
         Normally an empty input re-prompts. If ``accept_empty`` is true an empty
         input is accepted and returned as the empty string ``''`` rather than a
@@ -586,15 +608,25 @@ class Prompt:
         Returns:
             The date or command entered at the prompt, the default value if nothing was entered,
             or ``''`` if nothing was entered and ``accept_empty`` is true
+
+        Raises:
+            ValueError: if ``format`` is not a valid ``strptime`` format
         """
-        date = self.prompt(
+        shown = "" if default is None else datetime.date.strftime(default, format)
+        response = self._read(
             f"{text}",
             [DateValidator(format, accept_empty=accept_empty)],
-            commands=commands,
-            transform=transform,
-            default="" if default is None else datetime.date.strftime(default, format),
+            commands,
+            self.transform_text(shown, transform),
         )
 
+        if response is None:
+            assert default is not None  # _read only returns None with a default
+            if isinstance(default, datetime.datetime):
+                return default.date()
+            return default
+
+        date = self.transform_text(response, transform)
         try:
             return datetime.datetime.strptime(date, format).date()
         except ValueError:
@@ -619,7 +651,12 @@ class Prompt:
            # Enter a time (hh:mm:ss) [10:00:00]:
 
         The expected format is not displayed automatically, so describe it in
-        ``text``. The default is shown formatted with ``format``.
+        ``text``. The default is shown formatted with ``format``, but pressing
+        Enter returns ``default`` itself, including any parts which ``format``
+        does not show.
+
+        If ``format`` includes ``%z``, an entered time carries that UTC offset
+        as its ``tzinfo``.
 
         Normally an empty input re-prompts. If ``accept_empty`` is true an empty
         input is accepted and returned as the empty string ``''`` rather than a
@@ -636,17 +673,26 @@ class Prompt:
         Returns:
             The time or command entered at the prompt, the default value if nothing was entered,
             or ``''`` if nothing was entered and ``accept_empty`` is true
+
+        Raises:
+            ValueError: if ``format`` is not a valid ``strptime`` format
         """
-        time = self.prompt(
+        shown = "" if default is None else datetime.time.strftime(default, format)
+        response = self._read(
             f"{text}",
             [TimeValidator(format, accept_empty=accept_empty)],
-            commands=commands,
-            transform=transform,
-            default="" if default is None else datetime.time.strftime(default, format),
+            commands,
+            self.transform_text(shown, transform),
         )
 
+        if response is None:
+            assert default is not None  # _read only returns None with a default
+            return default
+
+        time = self.transform_text(response, transform)
         try:
-            return datetime.datetime.strptime(time, format).time()
+            # timetz() keeps any UTC offset parsed by %z
+            return datetime.datetime.strptime(time, format).timetz()
         except ValueError:
             return time
 

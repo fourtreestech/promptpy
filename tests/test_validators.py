@@ -277,6 +277,21 @@ class TestDateValidator:
             v("")
 
 
+@pytest.mark.parametrize("validator", [DateValidator, TimeValidator])
+@pytest.mark.parametrize("format", ["%H:%Q", "%H %H", "%G"])
+def test_invalid_format_raises(validator, format):
+    with pytest.raises(ValueError, match="invalid format"):
+        validator(format)
+
+
+@pytest.mark.parametrize(
+    "format",
+    ["%d/%m/%Y", "%H:%M%z", "%H:%M %Z", "%G-W%V-%u", "%c", "%x %X", "100%% %y"],
+)
+def test_valid_format_accepted(format):
+    DateValidator(format)
+
+
 class TestTimeValidator:
     @pytest.mark.parametrize("text", ["00:00:00", "23:59:59"])
     def test_returns_none(self, text):

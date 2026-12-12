@@ -4,9 +4,15 @@
 
 ### Added
 
-- ``Prompt.time()`` prompts for a time in a given ``strptime`` format and returns a ``datetime.time``, with optional ``default``, ``commands`` and ``accept_empty``
+- ``Prompt.time()`` prompts for a time in a given ``strptime`` format and returns a ``datetime.time`` (timezone-aware if the format includes ``%z``), with optional ``default``, ``commands`` and ``accept_empty``
 
 - ``TimeValidator`` checks that input is a valid time in a given ``strptime`` format. It accepts the empty string unless ``accept_empty=False``
+
+### Fixed
+
+- ``Prompt.date()`` re-parsed the displayed ``default`` when Enter was pressed, so parts not covered by ``format`` could change (such as the century with ``%y``); it now returns the ``default`` passed in
+
+- ``DateValidator`` (and so ``Prompt.date()``) rejected all input if ``format`` was invalid; it now raises ``ValueError`` when created
 
 ## [0.3.0] - 2026-10-18
 

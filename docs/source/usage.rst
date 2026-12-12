@@ -49,6 +49,9 @@ under :ref:`commands <usage-commands>`.
    * - :meth:`~promptpy.prompt.Prompt.date`
      - :class:`datetime.date`
      - A date in a given :meth:`~datetime.datetime.strptime` format
+   * - :meth:`~promptpy.prompt.Prompt.time`
+     - :class:`datetime.time`
+     - A time in a given :meth:`~datetime.datetime.strptime` format
    * - :meth:`~promptpy.prompt.Prompt.yes_no`
      - ``str``
      - ``'Y'`` or ``'N'``
@@ -97,10 +100,14 @@ For example::
         "Enter a date (dd/mm/yyyy)", "%d/%m/%Y", default=datetime.date(2024, 1, 1)
     )
 
+    # Enter a time (hh:mm) [09:30]:
+    start = prompt.time("Enter a time (hh:mm)", "%H:%M", default=datetime.time(9, 30))
+
 .. note::
 
-   :meth:`~promptpy.prompt.Prompt.choice` and :meth:`~promptpy.prompt.Prompt.date`
-   do not add the available choices or the date format to the prompt,
+   :meth:`~promptpy.prompt.Prompt.choice`, :meth:`~promptpy.prompt.Prompt.date`
+   and :meth:`~promptpy.prompt.Prompt.time` do not add the available choices or
+   the date or time format to the prompt,
    so include them in the prompt text. :meth:`~promptpy.prompt.Prompt.choice`
    returns what the user typed, so ``HAM`` is returned as ``'HAM'`` unless
    you pass ``transform='lower'``.
@@ -155,6 +162,11 @@ etc.) keep prompting until they get valid input.
 :meth:`~promptpy.prompt.Prompt.integer` and :meth:`~promptpy.prompt.Prompt.float`
 raise :exc:`ValueError` if the default is outside ``min`` and ``max``.
 
+:meth:`~promptpy.prompt.Prompt.date` and :meth:`~promptpy.prompt.Prompt.time`
+show the default in the given format, but return the object you passed in.
+They raise :exc:`ValueError` if the format is not a valid
+:meth:`~datetime.datetime.strptime` format.
+
 With the core :meth:`~promptpy.prompt.Prompt.prompt` method the default is
 not validated, but ``transform`` is applied to it, just as it is to typed
 input and commands.
@@ -180,8 +192,9 @@ such as ``int | str``, so check what you got back::
         play(value)
 
 :meth:`~promptpy.prompt.Prompt.integer`, :meth:`~promptpy.prompt.Prompt.float`,
-:meth:`~promptpy.prompt.Prompt.date`, :meth:`~promptpy.prompt.Prompt.choice`
-and :meth:`~promptpy.prompt.Prompt.prompt` accept commands.
+:meth:`~promptpy.prompt.Prompt.date`, :meth:`~promptpy.prompt.Prompt.time`,
+:meth:`~promptpy.prompt.Prompt.choice` and :meth:`~promptpy.prompt.Prompt.prompt`
+accept commands.
 
 Case transforms
 ---------------
@@ -191,8 +204,8 @@ The ``transform`` parameter changes the case of what is returned. It can be
 sensible default: ``'upper'`` for
 :meth:`~promptpy.prompt.Prompt.yes_no`,
 :meth:`~promptpy.prompt.Prompt.options` and the commands of
-:meth:`~promptpy.prompt.Prompt.integer`, :meth:`~promptpy.prompt.Prompt.float` and
-:meth:`~promptpy.prompt.Prompt.date`, and ``'none'`` elsewhere.
+:meth:`~promptpy.prompt.Prompt.integer`, :meth:`~promptpy.prompt.Prompt.float`,
+:meth:`~promptpy.prompt.Prompt.date` and :meth:`~promptpy.prompt.Prompt.time`, and ``'none'`` elsewhere.
 
 Prompt text and Rich markup
 ---------------------------
