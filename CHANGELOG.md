@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.1] - 2026-12-12
 
 ### Added
 
@@ -55,6 +55,8 @@
 ## [0.1.0] - 2025-03-13
 
 _Initial release._
+
+[0.3.1]: https://github.com/fourtreestech/promptpy/releases/tag/v0.3.1
 
 [0.3.0]: https://github.com/fourtreestech/promptpy/releases/tag/v0.3.0
 
