@@ -243,7 +243,7 @@ class Prompt:
                     try:
                         validator(user_input)
                     except ValidationError as e:
-                        err = str(e)
+                        err = escape(str(e))
                         valid = False
                         break
 
@@ -589,8 +589,7 @@ class Prompt:
            # Enter a date (dd/mm/yyyy) [01/01/2024]:
 
         The expected format is not displayed automatically, so describe it in
-        ``text``. The default is shown formatted with ``format`` (with ``transform``
-        applied), but pressing
+        ``text``. The default is shown formatted with ``format``, but pressing
         Enter returns ``default`` itself, including any parts which ``format``
         does not show.
 
@@ -603,7 +602,7 @@ class Prompt:
             format: Date format as per :meth:`~datetime.datetime.strptime`
             default: Default value (default=None)
             commands: String of single-letter commands to accept (default='')
-            transform: Transformation to apply to command input and the displayed default (default='upper')
+            transform: Transformation to apply to command input before returning (default='upper')
             accept_empty: Accept the empty string as a return value (default=False)
 
         Returns:
@@ -618,7 +617,7 @@ class Prompt:
             f"{text}",
             [DateValidator(format, accept_empty=accept_empty)],
             commands,
-            self.transform_text(shown, transform),
+            shown,
         )
 
         if response is None:
@@ -652,8 +651,7 @@ class Prompt:
            # Enter a time (hh:mm:ss) [10:00:00]:
 
         The expected format is not displayed automatically, so describe it in
-        ``text``. The default is shown formatted with ``format`` (with ``transform``
-        applied), but pressing
+        ``text``. The default is shown formatted with ``format``, but pressing
         Enter returns ``default`` itself, including any parts which ``format``
         does not show.
 
@@ -669,7 +667,7 @@ class Prompt:
             format: Time format as per :meth:`~datetime.datetime.strptime`
             default: Default value (default=None)
             commands: String of single-letter commands to accept (default='')
-            transform: Transformation to apply to command input and the displayed default (default='upper')
+            transform: Transformation to apply to command input before returning (default='upper')
             accept_empty: Accept the empty string as a return value (default=False)
 
         Returns:
@@ -684,7 +682,7 @@ class Prompt:
             f"{text}",
             [TimeValidator(format, accept_empty=accept_empty)],
             commands,
-            self.transform_text(shown, transform),
+            shown,
         )
 
         if response is None:

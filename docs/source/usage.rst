@@ -170,9 +170,7 @@ returns ``''`` for an empty input.
 raise :exc:`ValueError` if the default is outside ``min`` and ``max``.
 
 :meth:`~promptpy.prompt.Prompt.date` and :meth:`~promptpy.prompt.Prompt.time`
-show the default in the given format, with ``transform`` applied (so month
-names are shown in upper case unless you change it), but return the date or time
-you passed in.
+show the default in the given format, but return the date or time you passed in.
 They raise :exc:`ValueError` if the format is not a valid
 :meth:`~datetime.datetime.strptime` format.
 
@@ -246,9 +244,8 @@ and raises a :exc:`~promptpy.validators.ValidationError` if validation fails,
 or returns ``None``. Validators are run in order, and the user is re-prompted
 after the first one that fails.
 
-The error message is displayed as Rich markup, so pass any text in it which
-may contain square brackets, such as the user's input, through
-:func:`rich.markup.escape`.
+The error message is displayed as plain text, not Rich markup, so it can safely
+include square brackets or the user's input.
 
 ``promptpy`` ships with a range of validators, such as
 :class:`~promptpy.validators.IntegerValidator`,

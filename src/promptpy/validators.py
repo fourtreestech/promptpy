@@ -7,9 +7,8 @@ according to its validation rules. It returns ``None`` if the string is valid.
 Pass a list of validators to :meth:`promptpy.prompt.Prompt.prompt`. They are run in
 order, and the user is re-prompted after the first one that fails. The message of
 the :exc:`ValidationError` is shown to the user in red followed by a full stop,
-so it should be short and should not end with punctuation. The message is
-interpreted as Rich markup, so pass any user input it includes through
-:func:`rich.markup.escape`.
+so it should be short and should not end with punctuation. The message is shown
+as plain text, not Rich markup.
 
 Any callable will do, so a plain function can be used as a validator:
 

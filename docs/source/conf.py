@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path("..", "..", "src").resolve()))
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = "promptpy"
-copyright = "2025, Neil Martin"
+copyright = "2025-2026, Neil Martin"
 author = "Neil Martin"
 release = "0.3.0"
 

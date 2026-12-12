@@ -12,6 +12,10 @@
 
 ### Fixed
 
+- Validation error messages were interpreted as Rich markup, so a message containing square brackets could lose text or raise ``MarkupError``; they are now shown as written
+
+- ``Prompt.date()`` applied ``transform`` to the displayed ``default``, so month and day names were shown in upper case; it is now shown exactly as formatted
+
 - ``Prompt.date()`` re-parsed the displayed ``default`` when Enter was pressed, so parts not covered by ``format`` could change (such as the century with ``%y``); it now returns the ``default`` passed in
 
 - ``DateValidator`` (and so ``Prompt.date()``) rejected all input if ``format`` was invalid; it now raises ``ValueError`` when created

@@ -1,5 +1,6 @@
 import pytest
 from rich.console import Console
+from rich.markup import escape
 
 
 class MockConsole:
@@ -34,7 +35,8 @@ class MockConsole:
         # Empty input returns "", otherwise the next item in the sequence
         entered = next(self.g) if self._input else ""
         self.hidden.append(password)
-        self._console.print(f"{text}{entered}")
+        # Real typed input is never read as markup, so escape the echo
+        self._console.print(f"{text}{escape(entered)}")
         return entered
 
     def print(self, text):

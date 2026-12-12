@@ -8,6 +8,7 @@ from promptpy.validators import (
     IntegerValidator,
     Length,
     PasswordRulesValidator,
+    ValidationError,
 )
 
 
@@ -122,6 +123,18 @@ class TestPrompt:
             "Please enter", [IntegerValidator(accept_empty=False)], default="x"
         )
         assert result == "x"
+
+    def test_error_message_is_not_markup(self, mock_console, capsys):
+        def only_ok(text):
+            if text != "ok":
+                raise ValidationError(f"{text} is not [allowed]")
+
+        mock_console.register(["[/]", "ok"])
+        prompt = Prompt(mock_console)
+
+        # Square brackets in messages are shown literally, without MarkupError
+        assert prompt.prompt("Please enter", validators=[only_ok]) == "ok"
+        assert "[/] is not [allowed]. " in capsys.readouterr().out
 
 
 class TestOptionsPrompt:
@@ -583,6 +596,13 @@ class TestDatePrompt:
         ) == datetime.date(2024, 3, 20)
         assert "[20/03/2024]" in capsys.readouterr().out
 
+    def test_shows_default_without_transform(self, mock_console, capsys):
+        prompt = Prompt(mock_console)
+
+        # The default is displayed exactly as formatted
+        prompt.date("Enter a date", "%d %b %Y", default=datetime.date(2024, 3, 20))
+        assert "[20 Mar 2024]" in capsys.readouterr().out
+
     def test_rejects_empty_string_if_no_default(self, mock_console, capsys):
         mock_console.register(["", "20/03/2024"])
         prompt = Prompt(mock_console)
@@ -659,6 +679,13 @@ class TestDefaultNotReparsed:
 
 
 class TestTimePrompt:
+    def test_shows_default_without_transform(self, mock_console, capsys):
+        prompt = Prompt(mock_console)
+
+        # The default is displayed exactly as formatted
+        prompt.time("Enter a time", "%Hh%M", default=datetime.time(9, 30))
+        assert "[09h30]" in capsys.readouterr().out
+
     def test_keeps_utc_offset(self, mock_console):
         mock_console.register(["10:00+0500"])
         result = Prompt(mock_console).time("Time", "%H:%M%z")
